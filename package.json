@@ -1,0 +1,14 @@
+{
+  "name": "dueline",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dueline — 세외수입 부과·징수 점검 (KO/EN, 전송 0)",
+  "license": "MIT",
+  "scripts": {
+    "test": "vitest run --pool=forks",
+    "e2e": "python3 scripts/e2e_check.py",
+    "check": "python3 harness/check.py"
+  },
+  "devDependencies": { "vitest": "^2.1.9" }
+}

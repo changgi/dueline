@@ -1,0 +1,10 @@
+shots/
+node_modules
+node_modules/
+reports/
+snapshots/
+.engine_probe.mjs
+_probe*.mjs
+dbg*.mjs
+scripts/__pycache__/
+*-export.csv

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dueline — 이 고지서, 납기 안인가</title>
+<meta name="description" content="세외수입 부과·징수 대장 점검. 부과 근거·산정 검산·고지 송달·납기·체납 독촉·분납·유예·결손 요건·수납 대사를 여덟 신호로 짚습니다. 입력은 브라우저를 떠나지 않습니다.">
+<link rel="canonical" href="https://changgi.github.io/dueline/">
+<meta name="theme-color" content="#2a3050">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dueline">
+<meta property="og:title" content="이 고지서, 납기 안인가">
+<meta property="og:description" content="부과 근거·산정·고지·납기·체납·유예·결손·수납 대사. 여덟 신호로 세외수입 대장을 점검합니다. 입력은 전송되지 않습니다.">
+<meta property="og:url" content="https://changgi.github.io/dueline/">
+<meta property="og:image" content="https://changgi.github.io/dueline/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dueline 화면 — 세외수입 부과·징수 여덟 신호 점검">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dueline — 이 고지서, 납기 안인가">
+<meta name="twitter:description" content="근거·산정·고지·납기·체납·유예·결손·대사. 여덟 신호로 세외수입을 점검합니다.">
+<meta name="twitter:image" content="https://changgi.github.io/dueline/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/app.css" as="style">
+<link rel="stylesheet" href="assets/app.css">
+<script src="i18n.js" data-base="ko" data-slot=".topbar__inner" data-ink="dark" defer></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Dueline","applicationCategory":"GovernmentApplication","operatingSystem":"Web","inLanguage":["ko","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"세외수입 부과·징수 대장 점검 — 근거·산정·고지·납기·체납·유예·결손·대사를 여덟 신호로 짚는 정적 도구.","url":"https://changgi.github.io/dueline/"}
+</script>
+<style>
+  :root {
+    --paper: #f3f1ea;
+    --paper-2: #e4e2d7;
+    --card: #fcfbf6;
+    --ink: #16181e;
+    --ink-2: #21242c;
+    --muted: #4c505c;
+    --faint: #5d616d;
+    --rule: #c9c8bd;
+    --rule-2: #e0dfd4;
+    --navy: #2a3050;
+    --navy-2: #454c74;
+    --navy-soft: #e0e2ee;
+    --signal: #a33a2a;
+    --signal-soft: #f7e3dc;
+    --amber: #7a5510;
+    --ok: #1f5145;
+    --ok-soft: #dfeee6;
+  }
+  body {
+    background-image:
+      radial-gradient(1000px 380px at 8% -10%, rgba(42, 48, 80, 0.16), transparent 70%),
+      radial-gradient(720px 300px at 94% 2%, rgba(150, 96, 26, 0.09), transparent 72%),
+      repeating-linear-gradient(0deg, rgba(22, 24, 30, 0.016) 0 1px, transparent 1px 4px);
+  }
+  .axis { grid-template-columns: 104px minmax(0, 1fr) 84px; }
+  .settings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 16px; margin: 0 0 14px; }
+  .settings .field { display: grid; gap: 6px; min-height: 0; }
+  .settings .field span { font: 700 12px/1.3 var(--mono); letter-spacing: 0.06em; color: var(--faint); text-transform: uppercase; }
+  .settings input { width: 100%; min-height: 44px; }
+  .stackbar { display: flex; gap: 2px; height: 14px; margin: 4px 0 10px; border-radius: 3px; overflow: hidden; background: var(--rule-2); }
+  .stackbar i { display: block; height: 100%; }
+  .stackkey { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 12px; padding: 0; list-style: none; font-size: 12px; color: var(--faint); }
+  .stackkey li { display: flex; align-items: center; gap: 5px; }
+  .stackkey i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  .itemrow { display: grid; grid-template-columns: 108px minmax(0, 1fr) 150px; gap: 12px; align-items: center; min-height: 34px; font-size: 14px; }
+  .itemrow__track { display: flex; height: 14px; border-radius: 4px; overflow: hidden; background: var(--rule-2); }
+  .itemrow__track i { display: block; height: 100%; }
+  .itemrow__val { font: 600 12px/1.4 var(--mono); color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+  .toplist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .toplist li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 2px; border-bottom: 1px dashed var(--rule-2); font-size: 14.5px; }
+  .toplist li:last-child { border-bottom: 0; }
+  .toplist__who { display: block; font-size: 12.5px; color: var(--faint); }
+  .toplist b { font: 600 13px/1.4 var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .limits { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .limits th { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); background: #e7e5da; font: 700 11.5px/1.4 var(--mono); letter-spacing: 0.05em; color: var(--muted); }
+  .limits td { padding: 9px 12px; border-bottom: 1px solid var(--rule-2); }
+  .limits td.num { font-family: var(--mono); font-size: 13.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .limits tbody tr:last-child td { border-bottom: 0; }
+  .seg2 { min-height: 44px; min-width: 44px; padding: 0 13px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 700 12.5px/1 var(--mono); cursor: pointer; }
+  .seg2[aria-pressed="true"] { background: var(--navy); color: #fff; }
+  @media (max-width: 900px) {
+    .settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .settings { grid-template-columns: minmax(0, 1fr); }
+    .panel__head { align-items: flex-start; }
+    .toolbar__right { width: 100%; margin-left: 0; }
+    .segmented { flex-wrap: wrap; width: 100%; border-radius: 14px; }
+    .seg2 { flex: 1 1 auto; }
+    .itemrow { grid-template-columns: 84px minmax(0, 1fr) 110px; font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#register">대장 넣기로 바로 가기</a>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="./" aria-label="Dueline 홈">
+      <span class="brand__mark" aria-hidden="true">DL</span>
+      <span class="brand__name"><b>Dueline</b><span>세외수입 부과·징수 점검</span></span>
+    </a>
+    <nav class="topnav" aria-label="주요 섹션">
+      <a href="#register">대장</a>
+      <a href="#scorecard">판정</a>
+      <a href="#shape">과목·수납</a>
+      <a href="#roster">건별</a>
+      <a href="#report">보고서</a>
+      <a href="#method">기준</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <div>
+      <p class="eyebrow">Due line · 세외수입</p>
+      <h1 id="hero-title">부과는 근거로,<br>수납은 번호로</h1>
+      <p class="lede"><b>세외수입은 부과한 이유와 받은 증거가 함께 남아야 합니다.</b> 부과 근거 조문, 수량과 단가의 산정, 고지일과 송달 방법, 납기와 납부일, 체납 뒤의 독촉, 분납·유예 사유, 결손 요건, 영수번호와 수납 방법을 여덟 신호로 봅니다. 어느 고지서가 설명되지 않는지, 징수율과 체납액이 얼마인지, 보고 문장까지 한 화면에서 만들고 입력은 저장하지도 전송하지도 않습니다.</p>
+      <div class="cta-row">
+        <button class="btn" id="sample-bad-hero" type="button">표본으로 점검하기</button>
+        <a class="btn ghost" href="#register">내 대장 넣기</a>
+        <a class="btn ghost" href="#method">기준 보기</a>
+      </div>
+      <ul class="proof">
+        <li><b>17</b><span>표본 부과</span></li>
+        <li><b>8</b><span>판정 신호</span></li>
+        <li><b>4</b><span>기준 입력</span></li>
+        <li><b>0</b><span>전송</span></li>
+      </ul>
+    </div>
+
+    <div class="specimen" aria-label="표본 세외수입 점검 요약">
+      <div class="specimen__head">
+        <b>표본 · 열일곱 건 부과</b>
+        <span>17행 · 19열</span>
+      </div>
+      <div class="specimen__body">
+        <div class="specimen__best">
+          <span class="grade" data-grade="B">B</span>
+          <span class="specimen__num">80.8</span>
+          <span class="specimen__unit">/ 100<br>지적 26건</span>
+        </div>
+        <div class="stackbar" role="img" aria-label="판정 분포 — 정상 2 · 참고 1 · 확인 3 · 문제 4 · 부적정 7">
+          <i data-k="ok" style="width:11.8%;background:#2a3050"></i>
+          <i data-k="note" style="width:5.9%;background:#5d7f78"></i>
+          <i data-k="review" style="width:17.6%;background:#a8741c"></i>
+          <i data-k="problem" style="width:23.5%;background:#b4563f"></i>
+          <i data-k="improper" style="width:41.2%;background:#a33a2a"></i>
+        </div>
+        <ul class="stackkey">
+          <li><i style="background:#2a3050"></i>정상</li>
+          <li><i style="background:#5d7f78"></i>참고</li>
+          <li><i style="background:#a8741c"></i>확인</li>
+          <li><i style="background:#b4563f"></i>문제</li>
+          <li><i style="background:#a33a2a"></i>부적정</li>
+        </ul>
+        <table class="mini">
+          <thead><tr><th>납부자 · 과목</th><th>판정</th><th>어긋난 자리</th></tr></thead>
+          <tbody>
+            <tr><td>한빛 · 수수료</td><td>부적정</td><td>66,000 ≠ 60,000</td></tr>
+            <tr><td>정우건설 · 사용료</td><td>부적정</td><td>R-1002 중복</td></tr>
+            <tr><td>최민석 · 과태료</td><td>부적정</td><td>결손 사유 없음</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="specimen__foot"><span>체납 <b>4</b></span><span>산정 불일치 <b>2</b></span><span>영수 중복 <b>1</b></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="register" class="sec" aria-labelledby="register-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">01 — 대장</p>
+      <h2 id="register-title">고지서 한 건에 한 줄이면 됩니다</h2>
+      <p class="sec__lede">머리글 한 줄과 부과 건당 한 줄입니다. 쉼표와 탭을 모두 받고 엑셀에서 복사한 표를 붙여넣어도 됩니다. 금액은 6000000 또는 6,000,000원처럼 적고, 날짜는 2026-10-30 형식으로 적습니다. 상태는 납부·미납·체납·결손 가운데 하나이고, 비어 있어도 날짜로 다시 판단합니다. 결손사유에는 무재산·소멸시효처럼 근거가 되는 말을 적으세요. 대장은 브라우저 안에서만 읽습니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>세외수입 부과·징수 대장</h3>
+        <span class="panel__note" id="input-status">—</span>
+      </div>
+      <div class="settings">
+        <label class="field"><span>기준일</span><input type="text" id="s-asof" value="2026-12-10" inputmode="numeric" style="min-height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;font:600 13.5px/1 var(--mono);background:#fff;color:var(--ink)"></label>
+        <label class="field"><span>소멸시효 (년)</span><input type="number" id="s-writeoff" min="1" max="20" step="1" value="5" inputmode="numeric"></label>
+        <label class="field"><span>독촉 기준 (회)</span><input type="number" id="s-dunning" min="1" step="1" value="3" inputmode="numeric"></label>
+        <label class="field"><span>독촉 착수 (일)</span><input type="number" id="s-grace" min="0" step="10" value="30" inputmode="numeric"></label>
+      </div>
+      <div class="toolbar">
+        <label class="file"><input type="file" id="file-input" accept=".csv,.tsv,.txt,text/csv,text/plain"><span>대장 파일 고르기</span></label>
+        <button class="btn small ghost" id="sample-bad" type="button">표본 — 어긋난 대장</button>
+        <button class="btn small ghost" id="sample-clean" type="button">표본 — 맞는 대장</button>
+        <div class="toolbar__right">
+          <button class="btn small" id="run-btn" type="button">점검하기</button>
+          <button class="btn small ghost" id="clear-btn" type="button">비우기</button>
+        </div>
+      </div>
+      <label class="visually-hidden" for="doc-text">세외수입 부과·징수 대장</label>
+      <textarea id="doc-text" cols="120" rows="14" spellcheck="false"></textarea>
+      <p class="hint" id="input-hint">머리글 예 — 번호, 부과일, 수입과목, 부과근거, 납부자, 수량, 단가, 금액, 납기, 고지일, 송달, 납부일, 수납방법, 상태, 분납·유예, 독촉, 결손사유, 영수번호, 비고. 열 이름이 조금 달라도 알아보고, 없는 열은 건너뜁니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="scorecard" class="sec sec--alt" aria-labelledby="score-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">02 — 판정</p>
+      <h2 id="score-title">이 고지서, 설명되는가</h2>
+      <p class="sec__lede">여덟 신호는 각각 다른 자리를 봅니다. 근거는 어떤 조문·요율로 부과했는가, 산정은 수량×단가가 금액과 맞는가, 고지는 납기 전에 고지서가 나갔는가, 납기는 납기일이 있고 납부가 그 안에 있었는가, 체납은 연체 뒤 독촉이 있었는가, 유예는 사유가 남았는가, 결손은 사유와 시효 요건이 맞는가, 대사는 영수번호와 수납 방법이 남았는가입니다. 각 신호는 그 신호에 걸린 건의 비율만큼 점수를 잃습니다.</p>
+    </div>
+
+    <div class="score-grid">
+      <div class="panel score-panel">
+        <div class="panel__head"><h3>대장 점수</h3><span class="panel__note" id="score-note">—</span></div>
+        <div class="score-big">
+          <span class="grade grade--lg" id="grade" data-grade="—">—</span>
+          <span class="score-num" id="score">—</span>
+          <span class="score-unit">/ 100</span>
+        </div>
+        <div class="gate" id="gate">—</div>
+        <ul class="counts">
+          <li><b id="c-high">0</b><span>높음</span></li>
+          <li><b id="c-med">0</b><span>보통</span></li>
+          <li><b id="c-low">0</b><span>낮음</span></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>여덟 신호</h3><span class="panel__note" id="axes-note">—</span></div>
+        <div class="axes" id="axis-bars"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>발견한 것</h3>
+        <div class="segmented" role="group" aria-label="심각도 필터">
+          <button class="seg" data-sev="all" aria-pressed="true" type="button">전체</button>
+          <button class="seg" data-sev="high" aria-pressed="false" type="button">높음</button>
+          <button class="seg" data-sev="med" aria-pressed="false" type="button">보통</button>
+          <button class="seg" data-sev="low" aria-pressed="false" type="button">낮음</button>
+        </div>
+      </div>
+      <ul class="findings" id="findings" aria-live="polite"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="shape" class="sec" aria-labelledby="shape-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">03 — 과목·수납</p>
+      <h2 id="shape-title">어디서 들어오고, 어디서 멈췄나</h2>
+      <p class="sec__lede">수입과목별로 얼마를 부과했고 그중 얼마가 들어왔는지, 납부·연체 납부·체납·결손이 어떻게 나뉘는지 봅니다. 징수율이 낮아도 체납관리대장과 독촉 기록이 있으면 설명되는 체납입니다. 결손액은 사유가 남아 있어야 결손으로 설명됩니다.</p>
+    </div>
+
+    <div class="score-grid">
+      <div class="panel">
+        <div class="panel__head"><h3>수입과목별 금액</h3><span class="panel__note" id="item-note">—</span></div>
+        <div id="item-list"></div>
+        <ul class="stackkey" style="margin-top:12px">
+          <li><i style="background:#2a3050"></i>수납</li>
+          <li><i style="background:#a33a2a"></i>체납</li>
+          <li><i style="background:#a8741c"></i>결손</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <div class="panel__head"><h3>수납 상태</h3><span class="panel__note" id="state-note">—</span></div>
+        <div class="stackbar" id="state-bar" role="img" aria-label="수납 상태 분포"></div>
+        <ul class="stackkey">
+          <li><i style="background:#2a3050"></i>납부</li>
+          <li><i style="background:#4e7d74"></i>연체 납부</li>
+          <li><i style="background:#a33a2a"></i>체납</li>
+          <li><i style="background:#a8741c"></i>결손</li>
+          <li><i style="background:#8a8f9c"></i>미납</li>
+        </ul>
+        <ul class="vc-kpis">
+          <li><b id="k-rate">—</b><span>징수율</span></li>
+          <li><b id="k-overdue-amount">—</b><span>체납액</span></li>
+          <li><b id="k-writeoff-amount">—</b><span>결손액</span></li>
+          <li><b id="k-oldest">—</b><span>가장 긴 체납</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>부과액 상위</h3><span class="panel__note" id="top-note">—</span></div>
+      <ol class="toplist" id="top-list"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="roster" class="sec" aria-labelledby="roster-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">04 — 건별</p>
+      <h2 id="roster-title">어느 고지서부터 다시 볼까</h2>
+      <p class="sec__lede">막대 하나가 부과 한 건이고, 길이는 그 건이 근거·산정·고지·납기·체납·유예·결손·대사에서 얼마나 걸렸는지입니다. 짧은 막대는 “아직 영수번호와 근거로 설명되지 않는 건”입니다. 산정 불일치와 영수 중복부터 손대면, 돌려받아야 할 돈과 사유만 남기면 되는 건을 나눌 수 있습니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>건별 완성도</h3><span class="panel__note" id="map-note">—</span></div>
+      <div class="sbar" id="row-chart" aria-live="polite"></div>
+      <ul class="legend">
+        <li><i style="background:#2a3050"></i>90점 이상</li>
+        <li><i style="background:#5d7f78"></i>75–90점</li>
+        <li><i style="background:#a33a2a"></i>75점 미만</li>
+      </ul>
+      <ul class="vc-kpis">
+        <li><b id="k-rows">0</b><span>부과 건</span></li>
+        <li><b id="k-calc">—</b><span>산정 불일치</span></li>
+        <li><b id="k-overdue">—</b><span>체납</span></li>
+        <li><b id="k-writeoff">—</b><span>결손</span></li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>납부자·과목·금액</h3>
+        <div class="toolbar__right">
+          <div class="segmented" role="group" aria-label="문제 유형 필터">
+            <button class="seg2" data-code="all" aria-pressed="true" type="button">전체</button>
+            <button class="seg2" data-code="calc" aria-pressed="false" type="button">산정</button>
+            <button class="seg2" data-code="due" aria-pressed="false" type="button">납기</button>
+            <button class="seg2" data-code="dunning" aria-pressed="false" type="button">체납</button>
+            <button class="seg2" data-code="writeoff" aria-pressed="false" type="button">결손</button>
+            <button class="seg2" data-code="reconcile" aria-pressed="false" type="button">대사</button>
+          </div>
+          <span class="panel__note" id="ident-note">—</span>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="grid grid--tight" id="ident-table">
+          <thead><tr><th>납부자 · 과목</th><th>납기 · 상태</th><th>금액 / 영수번호</th><th>판정</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint" id="ident-hint">—</p>
+    </div>
+  </div>
+</section>
+
+<section id="report" class="sec" aria-labelledby="report-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">05 — 보고서</p>
+      <h2 id="report-title">징수율에 조건을 붙여</h2>
+      <p class="sec__lede">몇 건 가운데 몇 건이 어떤 근거·기준일로 점검됐는지, 징수율과 체납액·결손액이 얼마인지 함께 적습니다. 이 보고서는 부과의 적법성이나 회계 처리를 판정하지 않고, 다시 볼 고지서와 남길 증거를 정리할 뿐입니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>보고 문장</h3><span class="panel__note" id="report-note">—</span></div>
+      <ul class="report" id="report-list"></ul>
+      <div class="toolbar toolbar--after">
+        <button class="btn small" id="copy-btn" type="button">문장 복사</button>
+        <button class="btn small ghost" id="md-btn" type="button">Markdown 저장</button>
+        <button class="btn small ghost" id="txt-btn" type="button">TXT 저장</button>
+        <button class="btn small ghost" id="json-btn" type="button">JSON 저장</button>
+        <button class="btn small ghost" id="csv-btn" type="button">CSV 저장</button>
+        <button class="btn small ghost" id="print-btn" type="button">인쇄 · PDF</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="sec" aria-labelledby="method-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">06 — 기준</p>
+      <h2 id="method-title">무엇을 세고, 무엇은 세지 않는가</h2>
+    </div>
+
+    <div class="method">
+      <div class="mcard">
+        <p class="mnum">A — 근거</p>
+        <h3>조문과 요율이 먼저</h3>
+        <p>사용료·수수료·부담금·과태료는 저마다 근거 법령과 조례, 산정 요율이 다릅니다. 근거가 비어 있으면 나중에 왜 이 금액을 부과했는지 설명할 수 없습니다. 이 도구는 근거의 내용이 옳은지 판단하지 않고 적혀 있는지만 봅니다.</p>
+      </div>
+      <div class="mcard">
+        <p class="mnum">B — 산정</p>
+        <h3>수량 × 단가 = 금액</h3>
+        <p>수량과 단가가 모두 있으면 곱한 값과 금액을 맞대어 보고, 다르면 차액과 함께 표시합니다. 요율이 정액인 과태료처럼 수량·단가가 없는 건은 이 검산을 건너뜁니다. 금액이 비었거나 0 이하면 부적정입니다.</p>
+      </div>
+      <div class="mcard">
+        <p class="mnum">C — 고지·송달</p>
+        <h3>납기 전에 나갔는가</h3>
+        <p>고지일이 없거나 고지일이 납기보다 늦으면 납부자가 납기를 지킬 수 없습니다. 송달 방법(등기·전자·직접)이 비면 나중에 도달 여부를 다툴 근거가 없습니다. 고지일 자체가 없는 건은 납기 전 고지를 판단할 수 없어 따로 표시합니다.</p>
+      </div>
+      <div class="mcard">
+        <p class="mnum">D — 납기</p>
+        <h3>납기일과 납부일</h3>
+        <p>납기일이 없으면 언제까지였는지 말할 수 없습니다. 납기일이 토·일이면 다음 근무일로 보는 것이 보통이라 표시만 해 둡니다. 납부일이 부과일보다 이르면 역전, 납기보다 늦으면 연체 납부로 봅니다.</p>
+      </div>
+      <div class="mcard">
+        <p class="mnum">E — 체납·유예·결손</p>
+        <h3>독촉과 사유가 남았는가</h3>
+        <p>납기를 넘긴 미납은 체납입니다. 기준일(기본 30일)을 넘긴 체납에 독촉이 한 번도 없으면, 90일을 넘겼는데 기준 횟수(기본 3회)에 못 미치면 표시합니다. 결손은 사유가 있어야 하고, 무재산·소멸시효 같은 요건 없이 5년이 지나지 않았으면 요건을 다시 봅니다.</p>
+      </div>
+      <div class="mcard">
+        <p class="mnum">F — 한계</p>
+        <h3>이 도구가 하지 않는 일</h3>
+        <p>부과의 적법성, 요율의 적정성, 회계 처리를 판정하지 않고 감사·징계를 대신하지 않습니다. 가산금·중가산금 계산과 압류 절차는 다루지 않습니다. 현금 수납 영수증과 카드사 입금 내역 대사는 원 시스템에서 확인하세요.</p>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:20px">
+      <div class="panel__head"><h3>표본에 쓴 기준</h3><span class="panel__note">화면에서 바꿀 수 있습니다</span></div>
+      <div class="table-scroll">
+        <table class="limits">
+          <thead><tr><th>항목</th><th>기본값</th><th>비고</th></tr></thead>
+          <tbody>
+            <tr><td>기준일</td><td class="num">2026-12-10</td><td>체납 일수를 재는 날</td></tr>
+            <tr><td>독촉 착수</td><td class="num">30일</td><td>납기 뒤 이만큼 지나면 독촉 대상</td></tr>
+            <tr><td>독촉 기준</td><td class="num">3회</td><td>체납 90일 초과 시</td></tr>
+            <tr><td>소멸시효</td><td class="num">5년</td><td>징수권 소멸 — 지방세기본법 준용</td></tr>
+            <tr><td>납기 연장</td><td class="num">주말 표시</td><td>다음 근무일 규칙은 기관 지침 확인</td></tr>
+            <tr><td>산정 검산</td><td class="num">수량 × 단가</td><td>둘 다 있을 때만</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">이 값은 예시이며 법정 기준이 아닙니다. 기관 지침의 기준을 넣으면 그 값으로 다시 계산합니다.</p>
+    </div>
+
+    <div class="note" style="margin-top:20px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7a5510" stroke-width="1.8" aria-hidden="true"><path d="M12 3l9 17H3L12 3z"/><path d="M12 9v5M12 17.2v.2"/></svg>
+      <p>낮은 점수는 “이 대장은 아직 부과와 수납을 근거·증거로 설명하지 못했다”는 뜻입니다. 점수는 부과 건수에 비례하므로, 표본처럼 열일곱 건 가운데 일곱 건이 부적정이면 크게 떨어집니다.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <strong>Dueline</strong>
+        <p>세외수입 부과·징수 점검 — 근거·산정·고지·납기·체납·유예·결손·대사를 여덟 신호로. 입력은 저장하지 않고 어디로도 보내지 않습니다.</p>
+      </div>
+      <nav class="foot-links" aria-label="바닥글 링크">
+        <a href="https://github.com/changgi/dueline">GitHub 저장소</a>
+        <a href="#register">대장 넣기</a>
+        <a href="#method">기준과 한도</a>
+        <a href="https://github.com/changgi/dueline/blob/main/LICENSE">MIT 라이선스</a>
+        <a href="https://changgi.archives.ai.kr">만든 사람</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 송창기 · MIT License · 개인정보 처리 없음</span>
+      <span>버전 <code>1.0.0</code> · 2026-12-10</span>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/app.js"></script>
+
+</body>
+</html>
